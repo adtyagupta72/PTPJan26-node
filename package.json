@@ -1,0 +1,15 @@
+{
+  "name": "test.ptpjan26",
+  "version": "1.0.0",
+  "description": "A sample NodeJS app",
+  "license": "ISC",
+  "author": "Adtya",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
