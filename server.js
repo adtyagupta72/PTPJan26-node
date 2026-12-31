@@ -476,20 +476,20 @@ const app = express()
 const PORT = 3000
 const url = require('url')
 
-app.get('/test/abc', (req, res) => 
-{
-    res.send('Hello, World!')
-})
+// app.get('/test/abc', (req, res) => 
+// {
+//     res.send('Hello, World!')
+// })
 
-app.get('/abc', (req, res) => 
-{
-    res.send('ABC called!')
-})
+// app.get('/abc', (req, res) => 
+// {
+//     res.send('ABC called!')
+// })
 
-app.get('/html', (req, res) => 
-{
-    res.send('<h1>Hello, SkillVerse!</h1><p>This is your simple Express server.</p>')
-})
+// app.get('/html', (req, res) => 
+// {
+//     res.send('<h1>Hello, SkillVerse!</h1><p>This is your simple Express server.</p>')
+// })
 
 app.post('/product', (request, result)=>{
     result.send("Testing the post request")
@@ -527,7 +527,7 @@ let productArray = [
         price: 3200
     }
 ]
-
+//Query parameters
 app.get('/product', (request, result)=>{
     let query = url.parse(request.url, true).query
     console.log(query.id)
@@ -547,11 +547,12 @@ app.get('/product', (request, result)=>{
     result.end()
 
 })
-
-app.get('/product/:productID', (req, res) => {
+//Rout Parameters
+app.get('/product/:productID/:userID', (req, res) => {
     // res.send(`User ID: ${req.params.productID}`);
     // let query = url.parse(request.url, true).query
-    console.log(req.params.productID)
+    console.log("ProductID: ",req.params.productID)
+    console.log("UserID: ",req.params.userID)
     if(req.params.productID)
     {
         var tempProductArray = productArray.filter((product) =>{
@@ -568,8 +569,147 @@ app.get('/product/:productID', (req, res) => {
     res.end()
 });
 
+app.get('/user/:userId', (req, res) => {
+    res.send();
+});
+
+// app.get('/user/:userID', (req, res)=>{
+//     res.send("Success!")
+// })
+
 app.listen(PORT, () => 
 {
     console.log(`Server is listening at http://localhost:${PORT}`)
 })
 
+/*
+CRUD
+C - Create
+R - Retrive
+U - Update
+D - Delete
+
+/user/12 - 
+    Add     - POST
+    Retrive - GET
+    Update  - PATCH/PUT
+    Delete  - DELETE
+*/
+
+let userList = []
+
+// app.route('/user')
+//     .get((req, res) => {
+//         res.writeHead(200, {'Content-Type': 'application/json'})
+//         res.write(JSON.stringify({
+//             status: true,
+//             message: "User fetched successfully!",
+//             data: userList
+//         }))
+//         res.end()
+//         // res.send('Get User')
+//     })
+//     .post((req, res) => {
+//         console.log("Params:", req.body)
+//         console.log("Params:", req.query)//=> URL Params
+//         // console.log("Params:", req.body.a)
+//         let obj = {
+//             id: userList.length + 1,
+//             name: "Adtya",
+//             address: "Indore"
+//         }
+//         userList.push(obj)
+//         res.writeHead(200, {'Content-Type': 'application/json'})
+//         res.write(JSON.stringify({
+//             status: true,
+//             message: "User created successfully",
+//         }))
+//         res.end()
+//         // res.send('Create User')
+//     })
+//     .put((req, res) => {
+//         res.send('Update User')
+//     })
+//     .delete((req, res) => {
+//         res.send('Delete User')
+//     });
+
+// 1. Middleware to parse incoming JSON payloads (application/json)
+app.use(express.json());
+// 2. Middleware to parse URL-encoded form data (application/x-www-form-urlencoded)
+app.use(express.urlencoded({ extended: true }));
+
+app.get('/user', (req, res) => {
+    res.writeHead(200, {'Content-Type': 'application/json'})
+    res.write(JSON.stringify({
+        status: true,
+        message: "User fetched successfully!",
+        data: userList
+    }))
+    res.end()
+})
+
+app.post('/user', (req, res) => {
+    console.log("Body Params:", req.body)
+    if(req.body.name && req.body.address)
+    {
+        let obj = {
+            id: userList.length + 1,
+            name: req.body.name,
+            address: req.body.address
+        }
+        userList.push(obj)
+        res.writeHead(200, {'Content-Type': 'application/json'})
+        res.write(JSON.stringify({
+            status: true,
+            message: "User created successfully",
+        }))
+    }
+    else
+    {
+        res.writeHead(500, {'Content-Type': 'application/json'})
+        res.write(JSON.stringify({
+            status: false,
+            message: "Name and Address are necessary to create a User Profile!",
+        }))
+    }
+    res.end()
+})
+
+app.put('/user/:userID', (req, res)=>{
+    if(req.params.userID)
+    {
+        if(req.body.name && req.body.address)
+        {//Best case
+            let userObj = userList.filter((user) => user.id == req.params.userID)
+            if(userObj[0])
+            {
+                console.log("userObj: ", userObj[0])
+                userObj[0].name = req.body.name
+                userObj[0].address = req.body.address
+                res.writeHead(200, {'Content-Type': 'application/json'})
+                res.write(JSON.stringify({
+                    status: true,
+                    message: "User updated successfully",
+                }))
+            }
+            else
+            {
+                res.writeHead(404, {'Content-Type': 'application/json'})
+                res.write(JSON.stringify({
+                    status: false,
+                    message: "User not found!",
+                }))
+            }
+            res.end()
+        }
+    }
+})
+
+/*
+{
+    "id": 1,        => Unique key 
+    "name": "Adtya",    => Data
+    "address": "Indore" => Data
+}
+*/
